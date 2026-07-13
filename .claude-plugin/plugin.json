@@ -1,0 +1,10 @@
+{
+  "name": "ytm-toolkit",
+  "version": "0.1.0",
+  "description": "CSV-driven YouTube Music playlist toolkit: search with version scoring (official or karaoke), safe create/update with diff review and backups, library/history exports, and lyrics fetching.",
+  "author": {
+    "name": "Tristan Sturgess"
+  },
+  "keywords": ["youtube-music", "playlists", "karaoke", "ytmusicapi", "csv"],
+  "license": "MIT"
+}

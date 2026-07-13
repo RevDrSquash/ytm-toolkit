@@ -1,0 +1,13 @@
+# YouTube Music session cookies - never commit
+browser.json
+headers_raw.txt
+
+__pycache__/
+*.pyc
+
+# generated data
+backups/
+lyrics/
+matches_*.csv
+diff_*.csv
+lyrics_summary_*.csv

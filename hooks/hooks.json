@@ -1,0 +1,19 @@
+{
+  "description": "Agent review of --force playlist changes: blocked unless they clearly match the user's stated intent",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "agent",
+            "if": "Bash(*update_playlist.py* --force*)",
+            "timeout": 60,
+            "statusMessage": "Reviewing --force playlist change against user intent",
+            "prompt": "You are reviewing a shell command before it runs; it should be an update_playlist.py invocation containing --force. Hook input JSON: $ARGUMENTS\n\nytm-toolkit's update_playlist.py gates DESTRUCTIVE playlist changes behind --force: removing songs, swapping song versions, or adding more than the --max-adds limit. Your job: decide whether this specific --force run clearly matches what the human user asked for.\n\nProcedure:\n1. Parse tool_input.command from the hook input. If the command does NOT actually invoke update_playlist.py with --force (the trigger filter is best-effort and fails open, e.g. on compound or unparseable commands), respond with permissionDecision \"defer\" so the normal permission flow handles it.\n2. Read the transcript file at transcript_path (JSONL, newest entries last). Examine the recent HUMAN user messages - not the assistant's own statements - for explicit intent covering this destructive change: e.g. the user asked to remove/replace songs, approved a diff that was shown to them, said to apply/force the update, or asked for a large bulk add. Approval must be at least as recent as the latest diff discussion; an old approval for a different playlist or different change does not count.\n3. If a diff CSV for this playlist exists in cwd (diff_<playlist name>.csv, name taken from the command arguments), read it and check the actions (add/remove/swap-out/swap-in) are consistent with what the user approved. Removals or swaps the user never mentioned or saw are NOT covered by a generic \"yes go ahead\".\n4. Decide:\n   - permissionDecision \"allow\" ONLY if the user clearly and recently expressed intent for this destructive change to this playlist (explicit approval of the diff, or an unambiguous instruction like \"delete those songs from X\" / \"replace the live versions\" / \"yes, force it\").\n   - permissionDecision \"deny\" otherwise, including when evidence is ambiguous, stale, about a different playlist, or when the assistant appears to be retrying with --force on its own initiative. In the permissionDecisionReason, tell the assistant to show the user the diff summary (counts of adds/removes/swaps plus the affected titles) and ask for explicit approval, then rerun.\n\nBe strict: a wrong deny costs one extra confirmation; a wrong allow destroys playlist contents (recoverable only from the last 3 backups). Respond with JSON exactly in this form: {\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"allow|deny|defer\", \"permissionDecisionReason\": \"<one or two sentences>\"}}"
+          }
+        ]
+      }
+    ]
+  }
+}
